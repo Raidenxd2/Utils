@@ -1,9 +1,11 @@
 #if UNITY_EDITOR || DEBUG || UTILSPACKAGE_DEBUG
 using TMPro;
 using UnityEngine;
+#if UTILS_INPUTSYSTEM
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.InputSystem.UI;
+#endif
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -26,7 +28,9 @@ namespace raiden.utils
         [SerializeField] private float cursorSpeed = 300f;
         [SerializeField] private float padding = 35f;
         private bool previousMouseState;
+#if UTILS_INPUTSYSTEM
         private static Mouse virtualMouse;
+#endif
 
         private bool PreviousCheckCursorLockState;
 
@@ -57,7 +61,11 @@ namespace raiden.utils
 
         private void Update()
         {
+#if UTILS_INPUTSYSTEM
             if (Keyboard.current.f1Key.wasPressedThisFrame)
+#else
+            if (Input.GetKeyDown(KeyCode.F1))
+#endif
             {
                 ToggleDebugMenu();
             }
@@ -71,8 +79,10 @@ namespace raiden.utils
             {
                 VirtualMouseCursor.gameObject.SetActive(false);
                 MouseCursor.gameObject.SetActive(true);
-                
+
+#if UTILS_INPUTSYSTEM
                 MouseCursor.position = Mouse.current.position.ReadValue();
+#endif
             }
             else
             {
@@ -83,11 +93,14 @@ namespace raiden.utils
 
         public void ToggleDebugMenu()
         {
+#if UTILS_INPUTSYSTEM
             PreviousCheckCursorLockState = InputSystemUIInputModule.DisableCursorLockStateChecking;
-                
+#endif
+
             DebugUIOpen = !DebugUIOpen;
             DebugUIRoot.SetActive(DebugUIOpen);
 
+#if UTILS_INPUTSYSTEM
             if (!DebugUIOpen)
             {
                 InputSystemUIInputModule.DisableCursorLockStateChecking = PreviousCheckCursorLockState;
@@ -96,16 +109,19 @@ namespace raiden.utils
             {
                 InputSystemUIInputModule.DisableCursorLockStateChecking = true;
             }
+#endif
 
             if (!HasOpenedDebugUI)
             {
+#if UTILS_INPUTSYSTEM
                 if (virtualMouse == null)
                 {
                     virtualMouse = (Mouse) InputSystem.AddDevice("VirtualMouse", "DebugUICursor");
                 }
                 
                 InputSystem.onAfterUpdate += UpdateMotion;
-                
+#endif
+
                 HasOpenedDebugUI = true;
                 
                 string advancedString = "SYSTEM INFO\nVersion: " + Application.version + "\n" +
@@ -144,11 +160,13 @@ namespace raiden.utils
 
                 SystemInfoText.text = advancedString;
             }
-            
+
+#if UTILS_INPUTSYSTEM
             if (!virtualMouse.added)
             {
                 InputSystem.AddDevice(virtualMouse);
             }
+#endif
         }
 
         public void ShowDialog(string message)
@@ -165,6 +183,7 @@ namespace raiden.utils
 
         private void UpdateMotion()
         {
+#if UTILS_INPUTSYSTEM
             if (!VirtualMouseCursor.gameObject.activeSelf)
             {
                 return;
@@ -192,6 +211,7 @@ namespace raiden.utils
             }
 
             AnchorCursor(newPosition);
+#endif
         }
         
         private void AnchorCursor(Vector2 position)
@@ -202,12 +222,14 @@ namespace raiden.utils
 
         private void OnDestroy()
         {
+#if UTILS_INPUTSYSTEM
             InputSystem.onAfterUpdate -= UpdateMotion;
 
             if (virtualMouse != null)
             {
                 InputSystem.RemoveDevice(virtualMouse);
             }
+#endif
 
             instance = null;
         }

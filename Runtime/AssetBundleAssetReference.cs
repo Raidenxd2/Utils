@@ -2,8 +2,10 @@ using UnityEngine;
 
 #if UNITY_EDITOR
 using UnityEditor;
+#if UTILS_UIELEMENTS
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
+#endif
 #endif
 
 namespace raiden.utils
@@ -59,7 +61,7 @@ namespace raiden.utils
 #endif
     }
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR && UTILS_UIELEMENTS
     [CustomPropertyDrawer(typeof(AssetBundleAssetReference))]
     [CanEditMultipleObjects]
     public class AssetBundleAssetReferenceUIE : PropertyDrawer
